@@ -51,6 +51,7 @@ label{font-size:13px;color:var(--mute);display:block}
 .meta{color:var(--mute);font-size:13px;overflow-wrap:anywhere}
 .item .qty{grid-row:span 2;text-align:center;font-weight:700}
 .item .desc{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.flag{color:var(--warn);font-weight:600;font-size:14px;margin-top:4px}
 .del.armed{border-color:var(--warn);color:var(--warn)}
 .empty{color:var(--mute);padding:20px 0}
 .export{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
@@ -257,7 +258,8 @@ function render() {
   $('list').innerHTML = rows.map(p => `
     <div class="item${p.id === lastNew ? ' new' : ''}" data-id="${esc(p.id)}">
       <div><div class="mpn">${esc(p.mpn || p.dk || p.desc)}</div>
-      <div class="meta">${esc([p.dk, p.loc, p.lot && 'lot ' + p.lot, p.coo].filter(Boolean).join(' · '))}</div></div>
+      <div class="meta">${esc([p.dk, p.loc, p.lot && 'lot ' + p.lot, p.coo].filter(Boolean).join(' · '))}</div>
+      ${p.flag ? '<div class="flag">⚠ Read from printed text — check against the label</div>' : ''}</div>
       <input class="qty" data-f="qty" value="${esc(p.qty)}" inputmode="numeric" aria-label="Quantity">
       <div class="desc"><input data-f="desc" value="${esc(p.desc)}" placeholder="Description (optional)" aria-label="Description">
       <button class="del" type="button">Delete</button></div>
@@ -275,7 +277,7 @@ $('list').addEventListener('click', e => {
 });
 
 /* CSV */
-const COLS = [['location','loc'],['description','desc'],['manufacturer_pn','mpn'],['digikey_pn','dk'],['qty','qty'],['lot','lot'],['country','coo'],['sales_order','order'],['logged','at']];
+const COLS = [['location','loc'],['description','desc'],['manufacturer_pn','mpn'],['digikey_pn','dk'],['qty','qty'],['lot','lot'],['country','coo'],['sales_order','order'],['check','flag'],['logged','at']];
 function csv() {
   const cell = v => /[",\n]/.test(v = String(v ?? '')) ? '"' + v.replace(/"/g, '""') + '"' : v;
   return [COLS.map(c => c[0]).join(','), ...parts.map(p => COLS.map(c => cell(p[c[1]])).join(','))].join('\n');
